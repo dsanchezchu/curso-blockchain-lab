@@ -29,12 +29,25 @@ contract Box000258084 {
             require(boxeadores[i].id != _id, "Boxeador con ese ID ya existe");
         }
         require(bytes(_nombre).length > 0, "El nombre no puede ser vacio");
-
         Boxeador memory nuevo = Boxeador(_id, _nombre, _golpes, true);
         boxeadores.push(nuevo);
     }
 
     function contarElementos() public view soloEjecutor returns (uint) {
         return boxeadores.length;
+    }
+
+    function inactivarElemento(uint _posicion) public soloEjecutor {
+        require(_posicion < boxeadores.length, "Posicion invalida");
+        boxeadores[_posicion].estado = false;
+    }
+
+    // Parte 4b: ultimo hex del contrato es 8, rango [0-8] → pintarElementosActivos
+    function pintarElementosActivos() public view soloEjecutor {
+        for (uint i = 0; i < boxeadores.length; i++) {
+            if (boxeadores[i].estado == true) {
+                console.log("Boxeador activo:", boxeadores[i].id, boxeadores[i].nombre);
+            }
+        }
     }
 }
