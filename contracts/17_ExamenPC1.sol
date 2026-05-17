@@ -16,18 +16,25 @@ contract Box000258084 {
 
     address public dirContrato = 0x7EF2e0048f5bAeDe046f6BF797943daF4ED8CB47;
 
-    constructor() {
+    modifier soloEjecutor() {
         console.log("Ejecutado por: 000258084 - Diego Sanchez Chuquimango");
+        _;
     }
 
-    function agregarElemento(uint _id, string memory _nombre, uint _golpes) public {
-        console.log("Ejecutado por: 000258084 - Diego Sanchez Chuquimango");
+    constructor() soloEjecutor {
+    }
+
+    function agregarElemento(uint _id, string memory _nombre, uint _golpes) public soloEjecutor {
+        for (uint i = 0; i < boxeadores.length; i++) {
+            require(boxeadores[i].id != _id, "Boxeador con ese ID ya existe");
+        }
+        require(bytes(_nombre).length > 0, "El nombre no puede ser vacio");
+
         Boxeador memory nuevo = Boxeador(_id, _nombre, _golpes, true);
         boxeadores.push(nuevo);
     }
 
-    function contarElementos() public view returns (uint) {
-        console.log("Ejecutado por: 000258084 - Diego Sanchez Chuquimango");
+    function contarElementos() public view soloEjecutor returns (uint) {
         return boxeadores.length;
     }
 }
