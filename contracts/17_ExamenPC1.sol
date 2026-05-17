@@ -12,9 +12,11 @@ contract Box000258084 {
         bool estado;
     }
 
-    Boxeador[] public boxeadores;
+    mapping(uint => Boxeador) public boxeadores;
 
-    address public dirContrato = 0x7EF2e0048f5bAeDe046f6BF797943daF4ED8CB47;
+    uint256 public cantidad;
+
+    address public dirContrato = 0xd9145CCE52D386f254917e481eB44e9943F39138;
 
     modifier soloEjecutor() {
         console.log("Ejecutado por: 000258084 - Diego Sanchez Chuquimango");
@@ -25,29 +27,28 @@ contract Box000258084 {
     }
 
     function agregarElemento(uint _id, string memory _nombre, uint _golpes) public soloEjecutor {
-        for (uint i = 0; i < boxeadores.length; i++) {
-            require(boxeadores[i].id != _id, "Boxeador con ese ID ya existe");
-        }
+        require(boxeadores[_id].id == 0, "Boxeador con ese ID ya existe");
         require(bytes(_nombre).length > 0, "El nombre no puede ser vacio");
+
         Boxeador memory nuevo = Boxeador(_id, _nombre, _golpes, true);
-        boxeadores.push(nuevo);
+        boxeadores[_id] = nuevo;
+
+        cantidad++;
     }
 
-    function contarElementos() public view soloEjecutor returns (uint) {
-        return boxeadores.length;
+    function contarElementos() public view soloEjecutor returns (uint256) {
+        return cantidad;
     }
 
-    function inactivarElemento(uint _posicion) public soloEjecutor {
-        require(_posicion < boxeadores.length, "Posicion invalida");
-        boxeadores[_posicion].estado = false;
+    function inactivarElemento(uint _id) public soloEjecutor {
+        require(boxeadores[_id].id != 0, "Boxeador no existe");
+        boxeadores[_id].estado = false;
     }
 
-    // Parte 4b: ultimo hex del contrato es 8, rango [0-8] → pintarElementosActivos
-    function pintarElementosActivos() public view soloEjecutor {
-        for (uint i = 0; i < boxeadores.length; i++) {
-            if (boxeadores[i].estado == true) {
-                console.log("Boxeador activo:", boxeadores[i].id, boxeadores[i].nombre);
-            }
+    function pintarElementoActivo(uint _id) public view soloEjecutor {
+        require(boxeadores[_id].id != 0, "Boxeador no existe");
+        if (boxeadores[_id].estado == true) {
+            console.log("Boxeador activo:", boxeadores[_id].id, boxeadores[_id].nombre);
         }
     }
 }
